@@ -245,32 +245,51 @@
         <summary><h2 data-de="Zitate-Karussell" data-en="Quote Carousel" data-es="Carrusel de citas" data-fr="Carrousel de citations" data-it="Carosello di citazioni" data-nl="Citaten carrousel" data-pl="Karuzela cytatów" data-ru="Карусель цитат" data-zh="名言轮播" data-ja="名言カルーセル" data-ar="دوار الاقتباسات" data-tr="Alıntı Karouseli">Zitate-Karussell</h2></summary>
         <section>
             <p data-de="Berühmte Worte von und über Katherine Johnson:" data-en="Famous words by and about Katherine Johnson:" data-es="Palabras famosas de y sobre Katherine Johnson:" data-fr="Célèbres paroles de et sur Katherine Johnson :" data-it="Famose parole di e su Katherine Johnson:" data-nl="Beroemde woorden van en over Katherine Johnson:" data-pl="Słynne słowa autorstwa i o Katherine Johnson:" data-ru="Знаменитые слова о Кэтрин Джонсон и сказанные ею:" data-zh="关于凯瑟琳·约翰逊及其本人的名言：" data-ja="キャサリン・ジョンソンの言葉、および彼女についての著名な言葉：" data-ar="كلمات شهيرة من وعن كاثرين جونسون:" data-tr="Katherine Johnson'ın kendi sözleri ve onun hakkındaki ünlü sözler:">Berühmte Worte von und über Katherine Johnson:</p>
-            <div id="quote-container" style="font-style: italic; margin: 20px 0; min-height: 60px;">
+            <div id="quote-container" style="font-style: italic; margin: 20px 0; min-height: 60px;" 
+                 data-de="„Wir haben die Formeln auf die Schiefertafel geschrieben – wir mussten sie einfach wissen.“"
+                 data-en="„We put the formulas on the blackboard — we just had to know them.“">
                 „Wir haben die Formeln auf die Schiefertafel geschrieben – wir mussten sie einfach wissen.“
             </div>
             <button onclick="nextQuote()" data-de="Nächstes Zitat" data-en="Next Quote" data-es="Siguiente cita" data-fr="Citation suivante" data-it="Citazione successiva" data-nl="Volgende citaat" data-pl="Następny cytat" data-ru="Следующая цитата" data-zh="下一条名言" data-ja="次の名言" data-ar="الاقتباس التالي" data-tr="Sonraki Alıntı">Nächstes Zitat</button>
             <button onclick="speakQuote()" data-de="🔊 Zitat vorlesen" data-en="🔊 Read quote aloud" data-es="🔊 Leer cita en voz alta" data-fr="🔊 Lire la citation à voix haute" data-it="🔊 Leggi citazione ad alta voce" data-nl="🔊 Citaat voorlezen" data-pl="🔊 Przeczytaj cytat na głos" data-ru="🔊 Прочитать цитату вслух" data-zh="🔊 朗读名言" data-ar="🔊 قراءة الاقتباس بصوت عالٍ" data-tr="🔊 Alıntıyı Sesli Oku">🔊 Zitat vorlesen</button>
             <script>
                 const quotes = [
-                    "„Wir haben die Formeln auf die Schiefertafel geschrieben – wir mussten sie einfach wissen.“",
-                    "„Ich liebte Zahlen, und Zahlen kümmern sich um mich.“",
-                    "„Man muss neugierig sein. Ich habe immer gefragt: Warum? Und wenn ich keine Antwort bekam, habe ich so lange gefragt, bis ich eine hatte.“",
-                    "„Sie wollten die Statistiken wissen, und wir gaben sie ihnen. Und sie waren aktiv und bereit, uns zuzuhören.“"
+                    {
+                        de: "„Wir haben die Formeln auf die Schiefertafel geschrieben – wir mussten sie einfach wissen.“",
+                        en: "„We put the formulas on the blackboard — we just had to know them.“"
+                    },
+                    {
+                        de: "„Ich liebte Zahlen, und Zahlen kümmern sich um mich.“",
+                        en: "„I loved numbers, and numbers take care of me.“"
+                    },
+                    {
+                        de: "„Man muss neugierig sein. Ich habe immer gefragt: Warum? Und wenn ich keine Antwort bekam, habe ich so lange gefragt, bis ich eine hatte.“",
+                        en: "„You have to be curious. I always asked: Why? And when I didn't get an answer, I kept asking until I got one.“"
+                    },
+                    {
+                        de: "„Sie wollten die Statistiken wissen, und wir gaben sie ihnen. Und sie waren aktiv und bereit, uns zuzuhören.“",
+                        en: "„They wanted the statistics, and we gave them. And they were active and ready to listen to us.“"
+                    }
                 ];
                 let currentQuoteIndex = 0;
                 function nextQuote() {
                     currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
-                    document.getElementById('quote-container').textContent = quotes[currentQuoteIndex];
+                    const currentLang = document.documentElement.lang || 'de';
+                    const quoteDiv = document.getElementById('quote-container');
+                    quoteDiv.setAttribute('data-de', quotes[currentQuoteIndex].de);
+                    quoteDiv.setAttribute('data-en', quotes[currentQuoteIndex].en);
+                    quoteDiv.textContent = quotes[currentQuoteIndex][currentLang] || quotes[currentQuoteIndex].de;
                 }
                 function speakQuote() {
                     const text = document.getElementById('quote-container').textContent;
                     const utterance = new SpeechSynthesisUtterance(text);
-                    utterance.lang = 'de-DE';
+                    const currentLang = document.documentElement.lang || 'de';
+                    utterance.lang = currentLang === 'en' ? 'en-US' : 'de-DE';
                     utterance.rate = 0.95;
                     utterance.pitch = 1.0;
                     
                     const voices = window.speechSynthesis.getVoices();
-                    const preferredVoice = voices.find(voice => voice.lang.includes('de') && (voice.name.includes('Natural') || voice.name.includes('Google') || voice.name.includes('Microsoft')));
+                    const preferredVoice = voices.find(voice => voice.lang.includes(currentLang) && (voice.name.includes('Natural') || voice.name.includes('Google') || voice.name.includes('Microsoft')));
                     if (preferredVoice) {
                         utterance.voice = preferredVoice;
                     }
@@ -304,13 +323,11 @@
                 #modal span { color: white; margin-top: 15px; font-size: 18px; cursor: pointer; }
             </style>
             <div class="gallery">
-                <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=800" alt="Weltraum" onclick="openModal(this)">
-                <img src="https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?q=80&w=800" alt="Mond" onclick="openModal(this)">
-                <img src="https://images.unsplash.com/photo-1517976487504-504ae7382043?q=80&w=800" alt="Rakete" onclick="openModal(this)">
-                <img src="https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?q=80&w=800" alt="Galaxie" onclick="openModal(this)">
-                <img src="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?q=80&w=800" alt="Sterne" onclick="openModal(this)">
-                <img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?q=80&w=800" alt="Erde aus dem All" onclick="openModal(this)">
-                <img src="https://images.nasa.gov/image-asset/PIA23811/PIA23811~orig.jpg" alt="CYGNSS Satellit benannt nach Katherine Johnson" onclick="openModal(this)">
+                <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=800" alt="" onclick="openModal(this)">
+                <img src="https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?q=80&w=800" alt="" onclick="openModal(this)">
+                <img src="https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?q=80&w=800" alt="" onclick="openModal(this)">
+                <img src="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?q=80&w=800" alt="" onclick="openModal(this)">
+                <img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?q=80&w=800" alt="" onclick="openModal(this)">
             </div>
             <div id="modal" onclick="closeModal()">
                 <img id="modal-img">
